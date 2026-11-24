@@ -38,6 +38,64 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
+## Building on Windows
+
+Windows has no ncurses, so CMake downloads and builds PDCurses by itself (it needs git for that). libsodium has to be installed first, there are two ways to do it.
+
+### Option 1 - Visual Studio + vcpkg
+
+You need Visual Studio (with "Desktop development with C++"), CMake and git.
+
+Install vcpkg and libsodium once, in PowerShell:
+
+```
+git clone https://github.com/microsoft/vcpkg C:\vcpkg
+C:\vcpkg\bootstrap-vcpkg.bat
+C:\vcpkg\vcpkg install libsodium:x64-windows
+```
+
+Then from the project folder:
+
+```
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake
+cmake --build build --config Release
+```
+
+Visual Studio puts the program into `build\Release`, so run it from the `build` folder so it still finds `../contacts.csv`:
+
+```
+cd build
+Release\contact_app.exe
+```
+
+Tests:
+
+```
+ctest --test-dir build -C Release --output-on-failure
+```
+
+### Option 2 - MSYS2
+
+Install [MSYS2](https://www.msys2.org), open the **MSYS2 UCRT64** terminal and install the tools:
+
+```
+pacman -S git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-libsodium
+```
+
+Then from the project folder, in the same terminal:
+
+```
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cd build
+./contact_app.exe
+```
+
+### Windows notes
+
+- Use Windows Terminal if possible, the interface uses Unicode box-drawing characters, PDCurses is built in wide mode so they show properly instead of `?`.
+- The key file `contacts.csv.key` is made next to the contacts file on first run, same as on macOS and Linux.
+
 ## Running
 
 ```
