@@ -3,13 +3,21 @@
 All tests are in `tests/tests.cpp`. They use a small test runner written in the file itself, so they need nothing apart from libsodium.
 
 ## Running
-
+macOS / Linux
+Run these from the project root (the folder with CMakeLists.txt), not from tests/:
 ```
+cd ..                     # only if you are currently inside tests/
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
-
+Windows (Visual Studio / vcpkg)
+Visual Studio builds can hold several configurations, so the configuration has to be named when building and testing:
+```
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=<vcpkg-root>/scripts/buildsystems/vcpkg.cmake
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
 `ctest` runs two tests: `unit_tests` (`./contact_tests`) and `million_contacts` (`./contact_tests --large`).
 Every test works on its own temporary file in the system temp folder, so `contacts.csv` and its key are never touched.
 
